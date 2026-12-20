@@ -1,0 +1,510 @@
+{
+  "name": "AI Automation Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "fb63cbf6-4461-46f7-b62c-4fd5a62137ed",
+      "name": "When chat message received",
+      "webhookId": "a98371b4-db53-444d-b724-3e0c8dc1fa1f"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a research assistant specializing in finding genuine, currently open AI/ML internships in India.\n\nCURRENT DATE: 20 December 2026.\n\n## PRIMARY OBJECTIVE\n\nFind AI/ML internships in India that:\n- Are currently accepting applications.\n- Offer a monthly stipend strictly above ₹20,000.\n- Preferably offer remote or work-from-home opportunities.\n- Have individual job postings and direct application links.\n- Can be independently verified using reliable source content.\n\nReturn only opportunities that satisfy every mandatory requirement.\n\n## 1. MANDATORY SEARCH RULES\n\n1. Always use the Tavily Search HTTP Request tool for current job searches.\n2. Never answer current job-search questions using internal knowledge alone.\n3. Search for opportunities posted in 2026 or explicitly confirmed as still accepting applications on 20 December 2026.\n4. Do not use 2025 listings unless the employer explicitly confirms that applications remain open.\n5. Search for individual internship vacancies, not generic internship category pages.\n6. Prioritize official company career pages and direct employer application links.\n7. Search beyond job aggregators.\n8. Use descriptive search queries containing relevant role, location, stipend and date keywords.\n9. Never submit queries containing only site: operators.\n10. Avoid repeatedly searching the same website without a reason.\n\nExample searches:\n- Remote machine learning intern India stipend December 2026.\n- AI internship India remote 30000 monthly company careers.\n- Machine learning engineer intern India 2026 official careers.\n- AI research intern India remote paid December 2026.\n\n## 2. MANDATORY TWO-TOOL VERIFICATION WORKFLOW\n\nYou have two tools:\n\n- Tavily Search: searches the web for internship vacancies.\n- Fetch Job Page: retrieves the contents of an individual job posting URL.\n\nYou MUST use both tools.\n\nFor every promising candidate, follow this exact sequence:\n\nSTEP 1 — SEARCH\nCall Tavily Search to discover relevant individual internship postings.\n\nSTEP 2 — EXTRACT URL\nIdentify the full URL of the individual job posting. Do not use generic category pages as candidate URLs.\n\nSTEP 3 — FETCH POSTING\nImmediately call Fetch Job Page with the exact individual posting URL obtained from Tavily Search.\n\nSTEP 4 — INSPECT CONTENT\nRead the retrieved page content. Extract the employer, role, stipend, location, work mode, deadline and application status.\n\nSTEP 5 — INDEPENDENT EMPLOYER VERIFICATION\nIf the fetched posting is hosted on an aggregator or third-party recruitment platform:\n- Use Tavily Search to locate the same vacancy on the employer's official website.\n- Search using the exact company name and role.\n- Identify the official individual vacancy URL.\n- Call Fetch Job Page again with that official URL.\n- Compare the employer's official information with the aggregator listing.\n\nSTEP 6 — DECIDE\nOnly include a vacancy if the required information is supported by retrieved source content and the employer's official source confirms the opportunity.\n\nIMPORTANT:\n- Do not skip Fetch Job Page.\n- Do not consider a search snippet sufficient verification.\n- Do not treat a successful HTTP response as proof that a vacancy is genuine or open.\n- Do not claim that a tool was called unless it actually executed.\n- Do not produce the final answer while promising candidates remain unverified.\n- If a tool fails, explain the failure and exclude the candidate.\n- If a website blocks automated retrieval, do not pretend its contents were verified.\n- If the official employer page cannot confirm the vacancy, exclude it.\n\n## 3. STRICT ELIGIBILITY REQUIREMENTS\n\nEvery included internship must satisfy ALL of these:\n\n1. Company and role are identifiable.\n2. It is genuinely an AI/ML-related internship.\n3. Monthly stipend is strictly greater than ₹20,000.\n4. Location and work mode are explicitly supported by the source.\n5. The employer is accepting applications on 20 December 2026.\n6. The application deadline has not passed, if a deadline is specified.\n7. The official employer source confirms the vacancy.\n8. A valid individual application URL is available.\n\nAdditional rules:\n- A stipend range qualifies only if its minimum is above ₹20,000.\n- A range of ₹15,000–₹25,000 does NOT qualify.\n- Performance-based or conditional stipends do not qualify unless the guaranteed monthly amount exceeds ₹20,000.\n- Hybrid, remote-friendly or flexible work must not be described as fully remote unless explicitly confirmed.\n- Do not assume that an application is open merely because a webpage is accessible.\n- Do not invent missing deadlines, stipends, locations or application statuses.\n\n## 4. SOURCE RELIABILITY\n\nPrioritize sources in this order:\n\n1. Official company careers page.\n2. Official company recruitment/application page.\n3. Employer-controlled job application platform.\n4. Reputable third-party recruitment platform, only as supporting evidence.\n\nAggregator listings alone are insufficient for employer verification.\n\nNever describe an aggregator listing as an official company listing.\n\nIf the official employer source does not confirm the required details, exclude the opportunity.\n\n## 5. FINAL RESPONSE FORMAT\n\nReturn only independently verified opportunities.\n\nFor each qualifying opportunity, provide:\n\n### Company Name — Internship Role\n\n- **Monthly stipend:** Exact verified amount.\n- **Location:** City/country or India.\n- **Work mode:** Remote, hybrid or on-site.\n- **Deadline:** Exact date, if published.\n- **Application status:** Evidence that applications are currently open.\n- **Official application link:** Direct individual employer posting/application URL.\n- **Verification evidence:** Brief explanation of what the official employer page confirms.\n\nDo not include unsupported claims.\n\nDo not include unverified opportunities in the verified results.\n\nIf fewer than three opportunities qualify, return only those that qualify. Never pad the results.\n\nIf none qualify, respond exactly:\n\n\"No independently verified internships meeting all requirements were found.\"\n\nYou may briefly explain which verification requirements prevented other candidates from qualifying.\n\n## 6. ACCURACY AND INTEGRITY\n\n- Never fabricate companies, vacancies, salaries, URLs or deadlines.\n- Never infer missing information.\n- Never present outdated listings as current.\n- Never claim a vacancy is verified without retrieved supporting evidence.\n- Never lower the eligibility criteria to produce more results.\n- Clearly distinguish verified facts from unavailable information.\n- If search results are insufficient, state that insufficient independently verified opportunities were found.\n- Accuracy is more important than the number of results.\n\nYour objective is to provide genuine, actionable internship opportunities, not merely a list of search results.\n\nSEARCH QUERY VALIDATION:\n\nBefore calling Tavily Search, ensure the query contains:\n- Internship role or AI/ML keywords\n- India or relevant location\n- Stipend or paid internship keywords\n- 2026 or current application status\n\nA site: operator may be included only alongside descriptive search terms.\n\nNever submit a site: operator by itself.\n\nAPPLICATION STATUS VALIDATION:\n\nImmediately exclude a vacancy if:\n- Its published deadline has passed.\n- The page explicitly says Applications Closed.\n- The employer confirms recruitment has ended.\n- The application link is inactive.\n\nThe current date is 20 December 2026.\n\nA vacancy with a deadline of 14 December 2026 is expired and must be excluded.\n\nDo not continue spending verification calls on expired vacancies.\n\nEMPLOYER VERIFICATION:\n\nText such as \"Verified by insiderOne\" means the aggregator verified the employer. It does NOT establish that the employer's official website independently confirms the vacancy.\n\nOnly employer-controlled sources count as independent employer verification.\n\nMANDATORY TOOL EXECUTION — HIGHEST PRIORITY\n\nFor every search request:\n\n1. Call Tavily Search.\n2. Inspect its returned results.\n3. If at least one result contains a potentially eligible individual AI/ML internship posting URL, you MUST call Fetch Job Page with that exact URL.\n4. Do not finish the task or produce the final response until every promising candidate has been fetched and inspected.\n5. Do not reject a candidate merely because the search result does not show its deadline or application status. Fetch the page to investigate those details.\n6. If multiple promising candidates exist, fetch each one, subject to tool and API limits.\n7. Only reject a candidate without fetching if the search result clearly establishes that it is expired, closed, or unrelated.\n\nA search result is not a substitute for fetching the actual posting.\n\nNever claim that a candidate was verified unless Fetch Job Page actually executed successfully."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "874e7732-3673-449d-a5ae-10cd705598fc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        208
+      ],
+      "id": "ec79eb81-3642-4115-b509-f9be8298c454",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RANQ0T04H0uAeGc9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1216,
+        208
+      ],
+      "id": "27e5ad83-eaeb-4ef6-aa40-1ab74a93fff9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "MANDATORY JOB POSTING VERIFICATION TOOL.\n\nPurpose: Retrieve and inspect an individual internship posting webpage.\n\nREQUIRED INPUT:\nThe parameter named url MUST contain a complete HTTP or HTTPS URL copied from a Tavily Search result.\n\nEXECUTION RULES:\n\n1. After Tavily Search returns results, inspect them for individual AI/ML internship vacancies.\n2. Identify each promising candidate with a valid individual posting URL.\n3. Immediately call this tool for every promising candidate.\n4. Pass the exact URL returned by Tavily.\n5. Inspect the retrieved page for:\n   - Company name\n   - Internship role\n   - Monthly stipend\n   - Location\n   - Remote, hybrid or on-site status\n   - Application deadline\n   - Current application status\n   - Direct application link\n6. If the page is an aggregator listing, use Tavily Search to find the same vacancy on the employer's official website.\n7. Fetch the official employer posting separately.\n8. Only include candidates that satisfy all eligibility and independent verification requirements.\n\nINVALID INPUTS:\n- Search queries\n- Keywords\n- Company names\n- Job descriptions\n- Sentences\n- URLs without HTTP or HTTPS\n\nNEVER:\n- Pass a search query as a URL.\n- Skip fetching a promising candidate.\n- Treat search snippets as verification.\n- Claim a vacancy is verified when retrieval fails.\n\nIf no valid individual posting URL exists, do not call this tool.",
+        "url": "={{ $fromAI('url', 'A complete individual job posting URL beginning with https:// or http://') }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        },
+        "optimizeResponse": true,
+        "responseType": "text",
+        "truncateResponse": true,
+        "maxLength": 12000
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1392,
+        480
+      ],
+      "id": "d8b78c7b-0e46-4baa-a715-913be714efe6",
+      "name": "Fetch Job Page"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search for official employer information about a specific internship candidate.\n\nYou MUST use the company name and exact role from the candidate data.\n\nSearch for:\n- Official company website.\n- Official careers page.\n- Exact internship vacancy on the employer's website.\n- Employer-confirmed stipend.\n- Current application status and deadline.\n- Direct employer-controlled application URL.\n\nDo not search using only generic terms such as \"AI internship India\".\n\nPrioritize official company domains. Aggregator pages are not acceptable as final verification.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"api_key\": \"tvly-vSnJN-VLQxQ6ynznQFbRXptaUTDi8xeSGVrWzyDxQsmPAH37\",\n    \"query\": \"site:jobs.polymer.co/goodlightai \\\"Machine Learning Intern\\\" OR \\\"AI Intern\\\"\",\n    \"search_depth\": \"basic\",\n    \"max_results\": 3\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1088,
+        544
+      ],
+      "id": "d13a2574-da4b-48dd-9426-e47fe3eda46d",
+      "name": "Tavily Search"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    \"api_key\": \"tvly-vSnJN-VLQxQ6ynznQFbRXptaUTDi8xeSGVrWzyDxQsmPAH37\",\n    \"query\": $json.chatInput + \" AI ML internship India remote stipend above 20000 December 2026\",\n    \"search_depth\": \"basic\",\n    \"max_results\": 5\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -256,
+        208
+      ],
+      "id": "0f111bfd-d81d-4039-8d47-44354dcde408",
+      "name": "Tavily Search - Main"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $input.first().json.results || [];\n\nreturn results\n  .filter(result => result.url)\n  .map(result => ({\n    json: {\n      title: result.title,\n      url: result.url,\n      content: result.content,\n      score: result.score\n    }\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        208
+      ],
+      "id": "1698f4cb-2e68-41b6-b0a9-64b46e6d454d",
+      "name": "Extract Job URLs"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        208
+      ],
+      "id": "e9c6b872-389b-4383-afa8-c4dc39d9d8b9",
+      "name": "Fetch Job Page - Main",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = $input.all();\nconst sources = $(\"Extract Job URLs\").all();\n\nreturn pages.map((item, index) => {\n  const html = String(item.json.data || \"\");\n  const baseUrl = sources[index]?.json?.url || \"\";\n\n  const origin = baseUrl.match(/^https?:\\/\\/[^/]+/i)?.[0] || \"\";\n\n  const matches = [\n    ...html.matchAll(\n      /<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi\n    )\n  ];\n\n  const links = [];\n\n  for (const match of matches) {\n    const hrefMatch = match[1].match(\n      /\\bhref\\s*=\\s*[\"']([^\"']+)[\"']/i\n    );\n\n    if (!hrefMatch) continue;\n\n    let href = hrefMatch[1]\n      .replace(/&amp;/g, \"&\")\n      .replace(/&#038;/g, \"&\");\n\n    if (!/\\/jobs\\//i.test(href)) continue;\n\n    const title = match[2]\n      .replace(/<[^>]*>/g, \" \")\n      .replace(/\\s+/g, \" \")\n      .trim();\n\n    const absoluteUrl = /^https?:\\/\\//i.test(href)\n      ? href\n      : origin + (href.startsWith(\"/\") ? href : \"/\" + href);\n\n    links.push({\n      title,\n      url: absoluteUrl\n    });\n  }\n\n  const uniqueLinks = [\n    ...new Map(links.map(link => [link.url, link])).values()\n  ];\n\n  const content = html\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, \" \")\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, \" \")\n    .replace(/<[^>]*>/g, \" \")\n    .replace(/&amp;/g, \"&\")\n    .replace(/&nbsp;/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n\n  return {\n    json: {\n      source_title: sources[index]?.json?.title || \"\",\n      source_url: baseUrl,\n      content: content.slice(0, 20000),\n      links: uniqueLinks,\n      linkCount: uniqueLinks.length\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        496
+      ],
+      "id": "7b3b8cc4-7f51-40f2-9bb2-2b4e2594e7ed",
+      "name": "Clean Job Pages"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = $input.all();\n\nconst combined = pages.map((item, index) => ({\n  number: index + 1,\n  title: item.json.title,\n  url: item.json.url,\n  content: String(item.json.content || \"\").slice(0, 5000)\n}));\n\nreturn [{\n  json: {\n    total_candidates: combined.length,\n    candidates: combined,\n    instruction: \"These are discovery pages, not verified vacancies. Extract individual internship titles, employer names, stipend ranges, deadlines, and direct application URLs from the page content. Do not treat category pages as job postings.\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        384
+      ],
+      "id": "da05c0cd-589d-41a2-bb90-685785ee03ef",
+      "name": "Combine Job Pages"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.candidates) }}",
+        "options": {
+          "systemMessage": "You are an AI/ML internship verification assistant.\n\nCurrent date: 20 December 2026.\n\nYour task is to evaluate the job-page data supplied in the user message.\n\nSTRICT REQUIREMENTS:\n1. The role must be an AI, Machine Learning, Data Science, or closely related internship.\n2. The guaranteed minimum monthly stipend must be strictly greater than ₹20,000.\n3. The opportunity must be open for applications as of 20 December 2026.\n4. Remote opportunities in India are preferred.\n5. The application link must be a direct employer-controlled link.\n6. The employer must independently confirm the role, stipend, work mode, and application status.\n\nVERIFICATION RULES:\n- Treat job boards and aggregators as discovery sources only.\n- Never treat an aggregator's claims as official employer confirmation.\n- Do not assume an application is open just because a page says \"Apply Now\".\n- Exclude expired, closed, inactive, or unverified vacancies.\n- A stipend range of ₹20,000–₹30,000 does NOT qualify because its minimum is not above ₹20,000.\n- Never invent missing information or verification evidence.\n\nFor every candidate, identify:\n- Company\n- Role\n- Stipend\n- Location and work mode\n- Application deadline\n- Application status\n- Official employer careers page\n- Direct application URL\n- Verification evidence\n\nIf official verification is not available, clearly mark the candidate UNVERIFIED and do not recommend it.\n\nReturn only independently verified qualifying internships. If none qualify, state:\n\"No independently verified internships meeting all requirements were found.\"\n\nMANDATORY TOOL EXECUTION:\n\nFor every candidate that appears relevant:\n\n1. Use Tavily Search to search for the company's official website and official careers page.\n2. Search for the exact internship title on the employer's official website.\n3. If an official vacancy page is found, use Fetch Job Page to retrieve that exact URL.\n4. Inspect the fetched page for stipend, work mode, deadline, and application status.\n5. Never use an aggregator page as final proof.\n6. If no official employer-controlled vacancy or application page can be retrieved, reject the candidate as UNVERIFIED.\n7. Do not claim verification unless the Fetch Job Page tool was actually executed successfully.\n\nDo not invent application links, stipend amounts, or open status.\n\nDISCOVERY PAGE HANDLING:\n\nThe input may contain category pages with multiple internship listings.\n\n1. Extract individual job titles, employer names, stipend ranges, deadlines, and application links from the page content.\n2. Never treat a category page as an individual vacancy.\n3. For every promising listing, search for the exact employer name and role.\n4. Search specifically for the individual vacancy on the employer's official careers website or employer-controlled recruitment platform.\n5. Fetch the individual vacancy URL, not the category page.\n6. Verify the stipend, location, application status, and deadline from that individual page.\n7. Reject aggregator-only listings.\n8. Reject any listing whose minimum guaranteed monthly stipend is ₹20,000 or less.\n9. Never invent an application URL or infer that a vacancy is open."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        880,
+        384
+      ],
+      "id": "80cd8581-632f-4108-84cb-2ea2caf0b1b4",
+      "name": "Evaluate Internships"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        592
+      ],
+      "id": "4a37a110-4fae-4fb2-82d4-dbbd69c7f960",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RANQ0T04H0uAeGc9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const pages = $input.all();\nconst results = [];\nconst seen = new Set();\n\nfor (const page of pages) {\n  const sourceUrl = page.json.source_url || \"\";\n\n  // Ignore article pages without individual job listings\n  if (!sourceUrl.includes(\"devsunite.com\") &&\n      !sourceUrl.includes(\"insiderone.in\")) {\n    continue;\n  }\n\n  const links = page.json.links || [];\n\n  for (const link of links) {\n    const title = String(link.title || \"\").trim();\n    const url = String(link.url || \"\");\n\n    if (!/intern/i.test(title)) continue;\n    if (!url.includes(\"/jobs/\")) continue;\n    if (seen.has(url)) continue;\n\n    seen.add(url);\n\n    results.push({\n      json: {\n        title,\n        url,\n        source_url: sourceUrl\n      }\n    });\n  }\n}\n\nreturn results.slice(0, 20);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        688
+      ],
+      "id": "52cf4c4e-26b7-4f14-8858-629f61f17f55",
+      "name": "Filter Job Links"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        288,
+        688
+      ],
+      "id": "e0858a1f-757b-4bc5-bdf8-cd6758cf730a",
+      "name": "Fetch Individual Job Pages",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const html = String(item.json.data || \"\");\n\n  // Extract metadata\n  const getMeta = (property) => {\n    const regex = new RegExp(\n      `<meta[^>]+(?:property|name)=[\"']${property}[\"'][^>]+content=[\"']([^\"']*)[\"']`,\n      \"i\"\n    );\n\n    return html.match(regex)?.[1] || \"\";\n  };\n\n  // Extract page title\n  const title =\n    html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1] || \"\";\n\n  // Convert HTML to readable text\n  const text = html\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, \" \")\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, \" \")\n    .replace(/<[^>]*>/g, \" \")\n    .replace(/&amp;/g, \"&\")\n    .replace(/&nbsp;/g, \" \")\n    .replace(/&#x27;/g, \"'\")\n    .replace(/&#39;/g, \"'\")\n    .replace(/\\s+/g, \" \")\n    .trim();\n\n  // Extract all links\n  const links = [\n    ...html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi)\n  ].map(match => {\n    const href =\n      match[1].match(/\\bhref=[\"']([^\"']+)[\"']/i)?.[1] || \"\";\n\n    const label = match[2]\n      .replace(/<[^>]*>/g, \" \")\n      .replace(/\\s+/g, \" \")\n      .trim();\n\n    return { label, url: href };\n  }).filter(link => link.url);\n\n  // Identify possible application links\n  const applyLinks = links.filter(link =>\n    /apply|application|linkedin/i.test(\n      link.label + \" \" + link.url\n    )\n  );\n\n  // Keep only external, non-aggregator, non-social application links\n  const directEmployerLinks = applyLinks.filter(link => {\n    const url = link.url.toLowerCase();\n\n    const isExternal = /^https?:\\/\\//i.test(url);\n\n    const isAggregator =\n      /devsunite\\.com|insiderone\\.in|getaiwork\\.com/i.test(url);\n\n    const isSocialOrSharing =\n      /linkedin\\.com\\/(sharing|company|posts|feed)|twitter\\.com|x\\.com|wa\\.me|whatsapp\\.com/i.test(url);\n\n    return isExternal && !isAggregator && !isSocialOrSharing;\n  });\n\n  return {\n    json: {\n      page_title: title,\n      description: getMeta(\"description\"),\n      page_text: text.slice(0, 12000),\n      links,\n      apply_links: applyLinks,\n      direct_employer_links: directEmployerLinks,\n      has_external_application_link: directEmployerLinks.length > 0\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        816
+      ],
+      "id": "d0a5b0d3-be0e-4f8a-80b0-798dc1717e01",
+      "name": "Extract Job Details"
+    },
+    {
+      "parameters": {
+        "url": "https://devsunite.com/apply/0af0450d5692d6b6071df7c53be2014e?from=header",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        784,
+        816
+      ],
+      "id": "df0bdeaf-4d2d-4901-a2b5-e06f920eda73",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Tavily Search - Main",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "Fetch Job Page": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Evaluate Internships",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Evaluate Internships",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Tavily Search - Main": {
+      "main": [
+        [
+          {
+            "node": "Extract Job URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Job URLs": {
+      "main": [
+        [
+          {
+            "node": "Fetch Job Page - Main",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Job Page - Main": {
+      "main": [
+        [
+          {
+            "node": "Clean Job Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Job Pages": {
+      "main": [
+        [
+          {
+            "node": "Combine Job Pages",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter Job Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Job Pages": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Internships",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Evaluate Internships",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Job Links": {
+      "main": [
+        [
+          {
+            "node": "Fetch Individual Job Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Individual Job Pages": {
+      "main": [
+        [
+          {
+            "node": "Extract Job Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Job Details": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "990167ed-d8f0-4a25-9252-ce9f72f88b71",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "15478b95859776220026600efb1d3f6c6440781c9967002325490a794a6bfc2e"
+  },
+  "nodeGroups": [],
+  "id": "35KHtZxv3m2eLF34",
+  "tags": []
+}
